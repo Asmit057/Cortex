@@ -4,6 +4,8 @@
 
 ---
 
+**Live demo:** https://cortex-seven-theta.vercel.app · **Project explanation (PDF):** [docs/CortexDocs-Project-Explanation.pdf](docs/CortexDocs-Project-Explanation.pdf)
+
 ## Quick Start
 
 Requires Docker with about 4 GB of memory. On the first start the backend downloads two models (about 1.2 GB).
