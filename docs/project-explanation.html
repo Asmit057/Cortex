@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>CortexDocs: Project Explanation</title>
+<style>
+@page{size:A4;margin:20mm 18mm 18mm;@bottom-left{content:"CortexDocs: project explanation";font:8pt "Segoe UI",sans-serif;color:#6b7280}@bottom-right{content:counter(page);font:8pt "Segoe UI",sans-serif;color:#6b7280}}
+*{box-sizing:border-box}
+body{font:10.3pt/1.55 "Segoe UI",Arial,sans-serif;color:#1f2937;margin:0}
+h1{font-size:29pt;line-height:1.1;margin:0 0 4mm;color:#111827}
+h2{font-size:16.5pt;color:#111827;margin:10mm 0 3mm;padding-bottom:1.5mm;border-bottom:1.5pt solid #1d4ed8;break-after:avoid}
+h3{font-size:11.8pt;color:#111827;margin:5.5mm 0 1.5mm;break-after:avoid}
+p{margin:0 0 2.8mm}ul,ol{margin:0 0 3mm;padding-left:5.5mm}li{margin-bottom:1.1mm}
+.lead{font-size:12.3pt;color:#374151}
+table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;font-size:9.2pt;line-height:1.42}
+th{text-align:left;background:#eef2ff;color:#1e3a8a;font-weight:600}
+th,td{padding:1.7mm 2.2mm;border-bottom:.5pt solid #d1d5db;vertical-align:top}
+tr,table{break-inside:avoid}thead{display:table-header-group}
+code{font:9pt Consolas,monospace;background:#f3f4f6;padding:0 1mm;border-radius:1mm}
+pre{font:8.8pt/1.5 Consolas,monospace;background:#f3f4f6;padding:3mm 4mm;border-radius:1.5mm;white-space:pre-wrap;break-inside:avoid;margin:2mm 0 4mm}
+figure{margin:3mm 0 5mm;break-inside:avoid}figcaption{font-size:8.8pt;color:#6b7280;margin-top:1.5mm}
+svg{width:100%;height:auto;display:block}figure img{width:100%;border:.5pt solid #d1d5db}
+.meta{color:#6b7280;margin-bottom:8mm}
+td:first-child{font-weight:600;color:#111827}
+</style></head><body>
+
+<h1>CortexDocs</h1>
+<p class="lead">A document question-answering system. You upload PDFs, ask a question in plain language, and get an answer with the source file and page number, plus a view of how the system reached it.</p>
+<p class="meta">Project explanation and tech stack · December 2026 · github.com/Asmit057/Cortex</p>
+
+<h2 style="margin-top:4mm">1. What the project does</h2>
+<p>A language model on its own doesn't know what is in your private documents, and it can make things up. CortexDocs solves this with <b>Retrieval-Augmented Generation (RAG)</b>: it first <i>finds</i> the passages in your documents that relate to the question, then asks the language model to answer <i>only from those passages</i>.</p>
+<p>Example: you upload a product manual and ask “How long is the warranty?”. The system finds the paragraph about warranty on page 12, gives it to the model, and returns the answer with “manual.pdf, page 12” as the source.</p>
+<h3>Main features</h3>
+<ul>
+<li><b>PDF upload</b> with validation, duplicate detection and a status for every document.</li>
+<li><b>Hybrid search</b>: search by meaning and by exact keywords, combined.</li>
+<li><b>Reranking</b>: a second, more accurate model re-orders the search results.</li>
+<li><b>Cited answers</b> from Google Gemini or OpenAI, or from a built-in mock for testing without a key.</li>
+<li><b>Confidence score</b> calculated from the search results, not guessed by the language model.</li>
+<li><b>Contradiction warnings</b> when sources give different numbers for the same unit.</li>
+<li><b>Telemetry panel</b> with scores and the time taken by each step.</li>
+<li><b>Live tuning</b>: change search weights and switch steps on or off from the page.</li>
+</ul>
+<figure><img src="app-screenshot.jpg" alt="The CortexDocs dashboard" style="display:block;width:50%;border:1px solid #d1d5db"><figcaption>The dashboard after a question. Two sample PDFs disagree about the warranty. This answer comes from the built-in mock model.</figcaption></figure>
+
+<h2>2. Architecture</h2>
+<p>There are three running parts: a web frontend, an API backend, and a PostgreSQL database. The backend also keeps two search indexes, which it can rebuild from the database at any time.</p>
+<figure><svg viewBox="0 0 700 300" font-family="Segoe UI, Arial" font-size="13" fill="#111827">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4b5563"/></marker></defs>
+<g fill="#eef2ff" stroke="#1d4ed8"><rect x="10" y="105" width="140" height="80" rx="6"/><rect x="240" y="60" width="200" height="170" rx="6"/></g>
+<g fill="#fff" stroke="#6b7280"><rect x="540" y="10" width="150" height="54" rx="6"/><rect x="540" y="82" width="150" height="54" rx="6"/><rect x="540" y="154" width="150" height="54" rx="6"/><rect x="540" y="226" width="150" height="54" rx="6"/></g>
+<g text-anchor="middle"><text x="80" y="139" font-weight="600">Frontend</text><text x="80" y="159" font-size="11.5" fill="#4b5563">Next.js, React</text>
+<text x="340" y="88" font-weight="600">Backend (FastAPI)</text><text x="340" y="116" font-size="11.5">API routes</text><text x="340" y="141" font-size="11.5">Ingestion and query services</text><text x="340" y="166" font-size="11.5">Embedding + reranker models</text><text x="340" y="191" font-size="11.5">Repositories</text><text x="340" y="216" font-size="11.5">Logging, rate limiting</text>
+<text x="615" y="33" font-weight="600">PostgreSQL</text><text x="615" y="51" font-size="11" fill="#4b5563">documents, chunks, logs</text>
+<text x="615" y="105" font-weight="600">FAISS index</text><text x="615" y="123" font-size="11" fill="#4b5563">search by meaning</text>
+<text x="615" y="177" font-weight="600">BM25 index</text><text x="615" y="195" font-size="11" fill="#4b5563">search by keyword</text>
+<text x="615" y="249" font-weight="600">LLM provider</text><text x="615" y="267" font-size="11" fill="#4b5563">Gemini / OpenAI / mock</text>
+<text x="195" y="132" font-size="11" fill="#4b5563">HTTP, SSE</text></g>
+<g stroke="#4b5563" stroke-width="1.2" fill="none" marker-end="url(#a)"><path d="M150 145H238"/><path d="M440 100L538 40"/><path d="M440 130L538 110"/><path d="M440 160L538 180"/><path d="M440 190L538 250"/></g>
+</svg><figcaption>Figure 1. Parts of the system and how they connect.</figcaption></figure>
+<h3>Backend layers</h3>
+<p>Each layer only talks to the one below it, so parts can be changed or tested separately.</p>
+<table><thead><tr><th style="width:27%">Layer</th><th>Job</th></tr></thead><tbody>
+<tr><td>API routes</td><td>Receive requests, check input, return a standard <code>{success, data, error}</code> response</td></tr>
+<tr><td>Services</td><td>The actual logic: ingestion, chunking, embedding, retrieval, reranking, confidence, query</td></tr>
+<tr><td>Repositories</td><td>All database reads and writes</td></tr>
+<tr><td>Infrastructure</td><td>Connections to PostgreSQL, FAISS, BM25 and the language model</td></tr>
+<tr><td>Middleware</td><td>Request IDs, rate limiting, error handling, CORS</td></tr>
+</tbody></table>
+
+<h2>3. How a PDF becomes searchable</h2>
+<p>This is the <b>ingestion pipeline</b>. The time of every stage is saved in the database.</p>
+<ol>
+<li><b>Validate.</b> The file must be at most 50 MB (4 MB on Vercel), have the PDF type, and really start with the <code>%PDF</code> signature.</li>
+<li><b>Check for duplicates.</b> A SHA-256 hash of the file is compared with earlier uploads. A completed duplicate is returned straight away; a failed one is processed again.</li>
+<li><b>Read the text.</b> PyMuPDF extracts text page by page (up to 500 pages), keeping page numbers for citations.</li>
+<li><b>Split into chunks.</b> Text is cut at sentence ends into pieces of about 512 tokens. Neighbouring chunks share about 64 tokens so that ideas aren't cut in half.</li>
+<li><b>Create embeddings.</b> The BGE-small model turns every chunk into 384 numbers that represent its meaning.</li>
+<li><b>Save.</b> Chunks, page numbers and embeddings are stored in PostgreSQL.</li>
+<li><b>Index.</b> FAISS is rebuilt from the embeddings and BM25 from the words.</li>
+</ol>
+
+<h2>4. How a question is answered</h2>
+<figure><svg viewBox="0 0 700 150" font-family="Segoe UI, Arial" font-size="12" fill="#111827" text-anchor="middle">
+<g fill="#eef2ff" stroke="#1d4ed8"><rect x="5" y="20" width="98" height="52" rx="5"/><rect x="123" y="20" width="98" height="52" rx="5"/><rect x="241" y="20" width="98" height="52" rx="5"/><rect x="359" y="20" width="98" height="52" rx="5"/><rect x="477" y="20" width="98" height="52" rx="5"/><rect x="595" y="20" width="98" height="52" rx="5"/></g>
+<g><text x="54" y="50">1. Intent</text><text x="172" y="43">2. Hybrid</text><text x="172" y="59">search</text><text x="290" y="50">3. Rerank</text><text x="408" y="43">4. Choose</text><text x="408" y="59">context</text><text x="526" y="43">5. Score</text><text x="526" y="59">confidence</text><text x="644" y="43">6. LLM</text><text x="644" y="59">answer</text></g>
+<g stroke="#4b5563" stroke-width="1.2" fill="none" marker-end="url(#a)"><path d="M103 46H121"/><path d="M221 46H239"/><path d="M339 46H357"/><path d="M457 46H475"/><path d="M575 46H593"/><path d="M526 72V112H172V74" stroke-dasharray="4 3"/></g>
+<text x="349" y="132" font-size="11.5" fill="#4b5563">confidence below 0.4: search again with twice as many results</text>
+</svg><figcaption>Figure 2. The query pipeline, with the adaptive retry shown as a dashed line.</figcaption></figure>
+<h3>Step 1: Intent</h3>
+<p>Keyword rules sort the question into <i>precise</i> (a fact), <i>summary</i> or <i>analytical</i> (compare, explain why). Each type uses a different instruction for the language model.</p>
+<h3>Step 2: Hybrid search</h3>
+<p>Two searches run on the same question. <b>Vector search (FAISS)</b> finds similar meaning, so “car” can match “vehicle”. <b>Keyword search (BM25)</b> finds exact words such as product codes. Both sets of scores are scaled to 0–1 and combined:</p>
+<pre>combined score = alpha × vector score + beta × BM25 score      (defaults: 0.7 and 0.3)
+
+Example: 0.7 × 0.90 + 0.3 × 0.50 = 0.78</pre>
+<h3>Step 3: Reranking</h3>
+<p>A cross-encoder model (BGE-reranker) reads the question and each chunk <i>together</i> and scores how well they match. It is slower than the first search but more accurate, so it only checks the search results and keeps the best 10.</p>
+<h3>Step 4: Choosing the context</h3>
+<p>The best chunks are added, highest score first, until a budget of about 3,000 tokens is full. This keeps the model focused and limits cost.</p>
+<h3>Step 5: Confidence and contradictions</h3>
+<table><thead><tr><th>Signal</th><th style="width:14%">Weight</th><th>Question it answers</th></tr></thead><tbody>
+<tr><td>Similarity</td><td>30%</td><td>How strong is the final score of the best chunk?</td></tr>
+<tr><td>Reranker</td><td>30%</td><td>How relevant does the reranker think the best chunk is?</td></tr>
+<tr><td>Agreement</td><td>25%</td><td>How many words do the top chunks have in common?</td></tr>
+<tr><td>Dispersion</td><td>15%</td><td>Are the scores close together (more certain) or spread out?</td></tr>
+</tbody></table>
+<p>If the result is below 0.4, the system searches again with twice as many results and uses the new set if its confidence is higher. Separately, numbers with the same unit are compared across the relevant sources. A difference above 5% is shown as a possible contradiction and mentioned to the language model.</p>
+<h3>Step 6: Answer, streaming and logging</h3>
+<p>The model receives the chunks with their file names and page numbers, and is told to use only them. The answer is sent to the browser with Server-Sent Events (SSE), after the timings and scores. The complete query record is saved, and can be fetched later by its ID.</p>
+
+<h2>5. Tech stack</h2>
+<h3>Frontend</h3>
+<table><thead><tr><th style="width:31%">Technology</th><th>Used for</th></tr></thead><tbody>
+<tr><td>Next.js 16</td><td>React framework: pages, build, optimisation</td></tr>
+<tr><td>React 19, TypeScript 5</td><td>User interface with type checking</td></tr>
+<tr><td>Tailwind CSS 4, Radix UI</td><td>Styling; accessible sliders and switches</td></tr>
+<tr><td>TanStack Query 5, Axios</td><td>Loading, caching and refreshing API data</td></tr>
+<tr><td>Zustand 5</td><td>Shared tuning settings</td></tr>
+<tr><td>fetch-event-source</td><td>Receiving the streamed answer</td></tr>
+<tr><td>Zod 4</td><td>Checking the backend's configuration response</td></tr>
+<tr><td>react-markdown, Mermaid</td><td>Formatted answers; diagrams on the System Design page</td></tr>
+<tr><td>Framer Motion, Lucide, Sonner</td><td>Animation, icons, notifications</td></tr>
+</tbody></table>
+<h3>Backend</h3>
+<table><thead><tr><th style="width:31%">Technology</th><th>Used for</th></tr></thead><tbody>
+<tr><td>Python 3.11, FastAPI 0.115</td><td>Asynchronous REST API with automatic documentation</td></tr>
+<tr><td>Uvicorn</td><td>Web server that runs the API</td></tr>
+<tr><td>Pydantic 2</td><td>Checking requests, responses and settings</td></tr>
+<tr><td>SQLAlchemy 2 (async), asyncpg</td><td>Database access without blocking other requests</td></tr>
+<tr><td>PyMuPDF</td><td>Reading text from PDFs</td></tr>
+<tr><td>Tenacity</td><td>Retrying failed language model calls</td></tr>
+<tr><td>structlog</td><td>Structured logs with a request ID</td></tr>
+<tr><td>pytest</td><td>Automated tests</td></tr>
+</tbody></table>
+<h3>AI and search</h3>
+<table><thead><tr><th style="width:31%">Technology</th><th>Used for</th></tr></thead><tbody>
+<tr><td>BAAI/bge-small-en-v1.5</td><td>Embeddings (384 dimensions), running locally</td></tr>
+<tr><td>BAAI/bge-reranker-base</td><td>Reranking, running locally (on Vercel the smaller ms-marco-MiniLM-L-6-v2)</td></tr>
+<tr><td>Sentence Transformers, PyTorch</td><td>Running both models</td></tr>
+<tr><td>FAISS</td><td>Vector search</td></tr>
+<tr><td>rank-bm25</td><td>Keyword search</td></tr>
+<tr><td>Google Gemini / OpenAI</td><td>Writing the answer</td></tr>
+</tbody></table>
+<h3>Data and deployment</h3>
+<table><thead><tr><th style="width:31%">Technology</th><th>Used for</th></tr></thead><tbody>
+<tr><td>PostgreSQL 16</td><td>Documents, chunks, jobs and query history</td></tr>
+<tr><td>Docker, Docker Compose</td><td>Starting all three parts with one command</td></tr>
+<tr><td>Vercel</td><td>Hosting the frontend and the backend container</td></tr>
+</tbody></table>
+
+<h2>6. Database and API</h2>
+<table><thead><tr><th style="width:27%">Table</th><th>Contents</th></tr></thead><tbody>
+<tr><td>documents</td><td>File name, size, hash, page and chunk counts</td></tr>
+<tr><td>chunks</td><td>Text, page number, embedding, ID in the FAISS index</td></tr>
+<tr><td>ingestion_jobs</td><td>Processing status, errors, time per stage</td></tr>
+<tr><td>query_logs</td><td>Question, answer, all scores, timings, model versions</td></tr>
+<tr><td>index_versions</td><td>Prepared for index snapshots; not used by the pipeline yet</td></tr>
+</tbody></table>
+<table><thead><tr><th style="width:46%">Endpoint (under /api/v1)</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>POST /documents/upload</code></td><td>Upload and process a PDF</td></tr>
+<tr><td><code>GET /documents</code></td><td>List documents with status</td></tr>
+<tr><td><code>GET /documents/{id}</code></td><td>One document</td></tr>
+<tr><td><code>GET /documents/{id}/ingestion</code></td><td>Processing details and timings</td></tr>
+<tr><td><code>POST /query</code></td><td>Full answer as JSON</td></tr>
+<tr><td><code>POST /query/stream</code></td><td>Answer as a stream (used by the page)</td></tr>
+<tr><td><code>GET /query/{id}/replay</code></td><td>Saved record of an earlier query</td></tr>
+<tr><td><code>GET /health</code>, <code>GET /config</code></td><td>System status; tuning defaults</td></tr>
+</tbody></table>
+
+<h2>7. Reliability</h2>
+<ul>
+<li><b>Retry:</b> failed language model calls are tried up to 3 times, waiting longer each time.</li>
+<li><b>Circuit breaker:</b> after 5 failures in a row, calls stop for 60 seconds instead of making every user wait.</li>
+<li><b>Rate limit:</b> 30 requests per minute for each IP address.</li>
+<li><b>Feature flags:</b> reranking, hybrid search and other steps can be switched off with environment variables.</li>
+<li><b>Responsive server:</b> model work runs in separate threads, so other requests are still answered during an upload.</li>
+<li><b>Tests:</b> 36 automated tests cover the repositories, services, ingestion and query pipeline.</li>
+</ul>
+
+<h2>8. Design choices</h2>
+<table><thead><tr><th style="width:27%">Choice</th><th>Reason</th><th>Cost</th></tr></thead><tbody>
+<tr><td>Hybrid search</td><td>Meaning search misses codes; keyword search misses synonyms</td><td>Two indexes to maintain</td></tr>
+<tr><td>FAISS, not a cloud vector database</td><td>Free, fast, and no extra service</td><td>Every server holds the whole index in memory</td></tr>
+<tr><td>Embeddings saved in PostgreSQL</td><td>The indexes survive a lost disk, and several servers can share the data</td><td>A larger database; indexes are rebuilt after a change</td></tr>
+<tr><td>Local embedding and reranking models</td><td>No cost per call</td><td>About 1.2 GB download and more memory</td></tr>
+<tr><td>SSE, not WebSockets</td><td>Data only flows from server to browser, so SSE is simpler</td><td>One direction only</td></tr>
+<tr><td>Calculated confidence</td><td>A language model is a poor judge of its own answer</td><td>An estimate, not a true probability</td></tr>
+</tbody></table>
+<p>With Gemini or OpenAI, the question and the selected passages are sent to that provider. Nothing else from the documents is sent to it.</p>
+
+<h2>9. Running and deploying</h2>
+<pre>git clone https://github.com/Asmit057/Cortex.git
+cd Cortex
+docker compose up --build</pre>
+<p>The page opens at <code>http://localhost:3000</code> and the API documentation at <code>http://localhost:8000/docs</code>. Docker needs about 4 GB of memory. Without an API key the mock model is used. For real answers, put <code>LLM_PROVIDER</code>, <code>LLM_API_KEY</code> and <code>LLM_MODEL_NAME</code> in <code>backend/.env</code>.</p>
+<p><b>On the internet</b>, both parts run in one Vercel project. The file <code>vercel.json</code> sends requests under <code>/api</code> to the backend container and everything else to the Next.js frontend. PostgreSQL is a separate managed database, such as Neon. Vercel gives the container 2 GB of memory and no permanent disk. That is why it uses a smaller reranker, has its models built in, and rebuilds its search indexes from PostgreSQL when it starts. After a quiet period the first request is slow, because the container has to start again.</p>
+
+<h2>10. Limitations and next steps</h2>
+<ul>
+<li>There is no login. Anyone with the link to a public copy can upload files, read all documents and use up the language model quota.</li>
+<li>Scanned PDFs without a text layer need OCR, which is not included.</li>
+<li>Documents can't be deleted yet from the page or the API.</li>
+<li>The contradiction check only compares numbers with the same unit, so it can flag unrelated figures.</li>
+<li>The answer is streamed after the model has finished writing. Passing on the model's own stream would show the first words sooner.</li>
+<li>Every server loads all chunks into memory. For a very large collection, a shared vector store such as pgvector would be better.</li>
+</ul>
+</body></html>

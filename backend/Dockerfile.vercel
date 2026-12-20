@@ -1,0 +1,30 @@
+# Backend image for Vercel's container runtime (see vercel.json).
+# Differs from Dockerfile: models are baked in because the disk is not kept, a smaller
+# reranker fits the 2 GB memory limit, and uploads stay below the 4.5 MB request limit.
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+ENV HF_HOME=/opt/models \
+    EMBEDDING_MODEL_NAME=BAAI/bge-small-en-v1.5 \
+    RERANKER_MODEL_NAME=cross-encoder/ms-marco-MiniLM-L-6-v2
+RUN python -c "import os; from sentence_transformers import CrossEncoder, SentenceTransformer; SentenceTransformer(os.environ['EMBEDDING_MODEL_NAME']); CrossEncoder(os.environ['RERANKER_MODEL_NAME'])"
+
+COPY . .
+
+# LLM_* and DATABASE_URL come from the Vercel project settings
+ENV HF_HUB_OFFLINE=1 \
+    ENVIRONMENT=production \
+    UPLOAD_DIR=/tmp/uploads \
+    FAISS_INDEX_DIR=/tmp/faiss \
+    BM25_INDEX_DIR=/tmp/bm25 \
+    MAX_FILE_SIZE_MB=4 \
+    DB_POOL_SIZE=3 \
+    DB_MAX_OVERFLOW=2
+
+EXPOSE 80
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-80}"]
