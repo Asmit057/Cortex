@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef } from "react";
 import { fetchEventSource } from "@microsoft/fetch-event-source";
 import { QueryRequestPayload, QueryResponse } from "../types";
+import { LOGIN_REQUIRED_EVENT } from "@/core/api/client";
 import { API_V1_URL } from "@/core/config/api";
 import { toast } from "sonner";
 
@@ -40,6 +41,7 @@ export function useQueryStream() {
 
       fetchEventSource(`${API_V1_URL}/query/stream`, {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
@@ -48,6 +50,9 @@ export function useQueryStream() {
         openWhenHidden: true,
         async onopen(response) {
           if (response.ok) return;
+          if (response.status === 401) {
+            window.dispatchEvent(new Event(LOGIN_REQUIRED_EVENT));
+          }
           const body = await response.json().catch(() => null);
           throw new Error(
             body?.error?.message || `Query failed (HTTP ${response.status})`,

@@ -40,8 +40,9 @@ Both parts run in one Vercel project, described by [vercel.json](vercel.json): t
 
 1. Import the repository in Vercel and keep the repository root as **Root Directory**.
 2. Connect a PostgreSQL database (for example Neon, under **Storage**) so that `DATABASE_URL` is set.
-3. Optionally set `LLM_PROVIDER`, `LLM_API_KEY` and `LLM_MODEL_NAME`. Without them the mock LLM answers.
-4. Redeploy after changing any of these.
+3. Set `APP_PASSWORD` to a long password of your own. The site stays locked until you do.
+4. Optionally set `LLM_PROVIDER`, `LLM_API_KEY` and `LLM_MODEL_NAME`. Without them the mock LLM answers.
+5. Redeploy after changing any of these.
 
 Differences from the Docker Compose setup:
 
@@ -50,7 +51,9 @@ Differences from the Docker Compose setup:
 - The disk is temporary, so each instance rebuilds its indexes from PostgreSQL. The original PDF files are not kept.
 - After a quiet period the first request is slow, because the container has to start and load the models.
 
-The app has no login. Anyone with the link can upload documents, query all of them and use up your LLM quota.
+### Password
+
+When `APP_PASSWORD` is set, documents, questions and settings need a login. Everyone shares the one password and sees the same documents. A login lasts 30 days; changing the password ends all of them. Docker Compose starts without a password unless you add `APP_PASSWORD` to `backend/.env`.
 
 ---
 
@@ -219,6 +222,7 @@ graph TD
 | File                                                                                    | Endpoints                                                         | Purpose                                           |
 | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------- |
 | [health.py](backend/app/api/v1/health.py)       | `GET /health`, `GET /config`                             | Subsystem status, and tuning defaults for the UI |
+| [auth.py](backend/app/api/v1/auth.py) | `POST /auth/login`, `POST /auth/logout`, `GET /auth/session` | Shared-password login with a signed cookie |
 | [documents.py](backend/app/api/v1/documents.py) | `POST /documents/upload`, `GET /documents`, `GET /documents/{id}`, `GET /documents/{id}/ingestion` | PDF upload, document listing, detail fetch        |
 | [query.py](backend/app/api/v1/query.py)         | `POST /query`, `POST /query/stream`, `GET /query/{id}/replay`     | Synchronous query, SSE streaming, query replay    |
 | [router.py](backend/app/api/v1/router.py)       | —                                                                 | Aggregates all route prefixes under `/api/v1`     |
@@ -577,7 +581,7 @@ sequenceDiagram
 
 ## Known Limitations
 
-- No authentication or per-user document separation.
+- One shared password, with no user accounts or per-user document separation.
 - PDFs only, and only those with a text layer (no OCR).
 - Documents cannot be deleted from the UI or the API.
 - Contradiction detection compares any two numbers with the same unit, so it also flags unrelated figures.
