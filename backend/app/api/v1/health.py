@@ -17,7 +17,6 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from app.core.auth import require_login
 from app.core.config import get_settings
 from app.core.dependencies import (
     get_bm25_store,
@@ -113,9 +112,7 @@ async def health_check():
     return ApiResponse.ok(checks) if all_ok else ApiResponse.ok(checks)
 
 
-@router.get(
-    "/config", response_model=ApiResponse[dict], dependencies=[Depends(require_login)]
-)
+@router.get("/config", response_model=ApiResponse[dict])
 async def get_config():
     """
     WHAT: Frontend dynamic UI capability config endpoint.

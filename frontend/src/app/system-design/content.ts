@@ -172,7 +172,6 @@ export const ARCHITECTURE_CONTENT: string = [
   "| File | Endpoints | Purpose |",
   "|---|---|---|",
   "| `health.py` | `GET /health`, `GET /config` | Subsystem status, and tuning defaults for the page |",
-  "| `auth.py` | `POST /auth/login`, `POST /auth/logout`, `GET /auth/session` | Shared-password login with a signed cookie |",
   "| `documents.py` | `POST /documents/upload`, `GET /documents`, `GET /documents/{id}` | PDF upload, document listing, detail fetch |",
   "| `query.py` | `POST /query`, `POST /query/stream`, `GET /query/{id}/replay` | Synchronous query, SSE streaming, query replay |",
   "| `router.py` | — | Aggregates all route prefixes under `/api/v1` |",

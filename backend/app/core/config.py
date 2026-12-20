@@ -42,12 +42,6 @@ class Settings(BaseSettings):
     WORKERS: int = 1
     CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
 
-    # ─── Access ────────────────────────────────────────────────────
-    # One shared password for the whole app; empty means no login
-    APP_PASSWORD: Optional[str] = None
-    # Stay locked when APP_PASSWORD is missing (for public deployments)
-    REQUIRE_PASSWORD: bool = False
-
     # ─── Database ──────────────────────────────────────────────────
     DATABASE_URL: str = "postgresql+asyncpg://cortexdocs:cortexdocs@localhost:5432/cortexdocs"
     DB_POOL_SIZE: int = Field(default=10, ge=1, le=50)

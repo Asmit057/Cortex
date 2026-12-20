@@ -163,19 +163,17 @@ Example: 0.7 × 0.90 + 0.3 × 0.50 = 0.78</pre>
 <tr><td><code>POST /query</code></td><td>Full answer as JSON</td></tr>
 <tr><td><code>POST /query/stream</code></td><td>Answer as a stream (used by the page)</td></tr>
 <tr><td><code>GET /query/{id}/replay</code></td><td>Saved record of an earlier query</td></tr>
-<tr><td><code>POST /auth/login</code>, <code>/auth/logout</code></td><td>Log in with the shared password; log out</td></tr>
 <tr><td><code>GET /health</code>, <code>GET /config</code></td><td>System status; tuning defaults</td></tr>
 </tbody></table>
 
-<h2>7. Reliability and security</h2>
+<h2>7. Reliability</h2>
 <ul>
 <li><b>Retry:</b> failed language model calls are tried up to 3 times, waiting longer each time.</li>
 <li><b>Circuit breaker:</b> after 5 failures in a row, calls stop for 60 seconds instead of making every user wait.</li>
-<li><b>Login:</b> a shared password protects documents and questions. The browser gets a signed cookie that lasts 30 days and that page scripts can't read.</li>
 <li><b>Rate limit:</b> 30 requests per minute for each IP address.</li>
 <li><b>Feature flags:</b> reranking, hybrid search and other steps can be switched off with environment variables.</li>
 <li><b>Responsive server:</b> model work runs in separate threads, so other requests are still answered during an upload.</li>
-<li><b>Tests:</b> 50 automated tests cover the login, repositories, services, ingestion and query pipeline.</li>
+<li><b>Tests:</b> 36 automated tests cover the repositories, services, ingestion and query pipeline.</li>
 </ul>
 
 <h2>8. Design choices</h2>
@@ -198,7 +196,7 @@ docker compose up --build</pre>
 
 <h2>10. Limitations and next steps</h2>
 <ul>
-<li>There is one shared password and no user accounts, so everyone who logs in sees the same documents.</li>
+<li>There is no login. Anyone with the link to a public copy can upload files, read all documents and use up the language model quota.</li>
 <li>Scanned PDFs without a text layer need OCR, which is not included.</li>
 <li>Documents can't be deleted yet from the page or the API.</li>
 <li>The contradiction check only compares numbers with the same unit, so it can flag unrelated figures.</li>

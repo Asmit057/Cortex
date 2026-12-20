@@ -16,10 +16,9 @@ RUN python -c "import os; from sentence_transformers import CrossEncoder, Senten
 
 COPY . .
 
-# APP_PASSWORD, LLM_* and DATABASE_URL come from the Vercel project settings
+# LLM_* and DATABASE_URL come from the Vercel project settings
 ENV HF_HUB_OFFLINE=1 \
     ENVIRONMENT=production \
-    REQUIRE_PASSWORD=true \
     UPLOAD_DIR=/tmp/uploads \
     FAISS_INDEX_DIR=/tmp/faiss \
     BM25_INDEX_DIR=/tmp/bm25 \

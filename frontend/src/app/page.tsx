@@ -1,6 +1,5 @@
 "use client";
 
-import { AuthGate, LogoutButton } from "@/features/auth/AuthGate";
 import { DocumentUploader } from "@/features/dashboard/components/DocumentUploader";
 import { DynamicQueryPanel } from "@/features/dashboard/components/DynamicQueryPanel";
 import { QueryPanel } from "@/features/query/components/QueryPanel";
@@ -9,14 +8,6 @@ import { useQueryStream } from "@/features/query/hooks/useQueryStream";
 import { Badge } from "@/shared/ui/badge";
 
 export default function Home() {
-  return (
-    <AuthGate>
-      <Dashboard />
-    </AuthGate>
-  );
-}
-
-function Dashboard() {
   const stream = useQueryStream();
   const { isQuerying, finalResponse } = stream;
 
@@ -26,10 +17,7 @@ function Dashboard() {
       <div className='flex w-full flex-col gap-12 lg:w-3/5'>
         {/* Header Hero */}
         <div className='flex flex-col gap-4'>
-          <div className='flex items-center justify-between'>
-            <Badge className='w-fit'>App Dashboard</Badge>
-            <LogoutButton />
-          </div>
+          <Badge className='w-fit'>App Dashboard</Badge>
           <h1 className='text-4xl font-bold tracking-tight text-foreground md:text-5xl'>
             Sovereign Intelligence
           </h1>
