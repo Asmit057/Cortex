@@ -559,7 +559,7 @@ sequenceDiagram
 
 ### Why FAISS over Pinecone/Weaviate/Qdrant?
 
-> **Zero cloud dependency.** CortexDocs runs fully on-premise. FAISS is battle-tested (Meta), fast, and requires no external service. The tradeoff is manual index management — solved via `IndexVersion` for snapshots and rollback.
+> **Simple and self-contained.** FAISS is battle-tested (Meta), fast, and needs no extra service. Embeddings are also stored in PostgreSQL, so every instance can rebuild its index. The tradeoff is that each instance holds the whole index in memory.
 
 ### Why Repository Pattern over raw SQL?
 
